@@ -3,10 +3,14 @@ using Common.Data;
 using Common.Enum;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Web.Controls;
 
 namespace EateryDuwamish
 {
@@ -59,6 +63,7 @@ namespace EateryDuwamish
         #endregion
 
         #region DATA TABLE MANAGEMENT
+
         private void LoadDishTable()
         {
             try
@@ -83,6 +88,7 @@ namespace EateryDuwamish
 
                 lbDishName.Text = dish.DishName;
                 lbDishName.CommandArgument = dish.DishID.ToString();
+                lbDishName.CommandName = "RECIPES";
 
                 DishTypeData DishType = new DishTypeSystem().GetDishTypeByID(dish.DishTypeID);
                 litDishType.Text = DishType.DishTypeName;
@@ -92,16 +98,29 @@ namespace EateryDuwamish
                 chkChoose.Attributes.Add("data-value", dish.DishID.ToString());
             }
         }
+
         protected void rptDish_ItemCommand(object sender, RepeaterCommandEventArgs e)
         {
+
+
+            // untuk tombol Recipes
+            if (e.CommandName == "RECIPES")
+            {   
+
+                string encryptedID = Web.Controls.Rijndael.Encrypt(e.CommandArgument.ToString());
+                Response.Redirect("Recipes.aspx?DishID=" + Server.UrlEncode(encryptedID));
+            }
+
+            // untuk Edit Dish
             if (e.CommandName == "EDIT")
             {
+                int dishID = Convert.ToInt32(e.CommandArgument);
                 LinkButton lbDishName = (LinkButton)e.Item.FindControl("lbDishName");
                 Literal litDishType = (Literal)e.Item.FindControl("litDishType");
                 Literal litPrice = (Literal)e.Item.FindControl("litPrice");
 
-                int dishID = Convert.ToInt32(e.CommandArgument.ToString());
                 DishData dish = new DishSystem().GetDishByID(dishID);
+
                 FillForm(new DishData
                 {
                     DishID = dish.DishID,
@@ -109,6 +128,7 @@ namespace EateryDuwamish
                     DishTypeID = dish.DishTypeID,
                     DishPrice = dish.DishPrice
                 });
+
                 litFormType.Text = $"UBAH: {lbDishName.Text}";
                 pnlFormDish.Visible = true;
                 txtDishName.Focus();
@@ -128,7 +148,7 @@ namespace EateryDuwamish
                 Session["save-success"] = 1;
                 Response.Redirect("Dish.aspx");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 notifDish.Show($"ERROR SAVE DATA: {ex.Message}", NotificationType.Danger);
             }
@@ -173,7 +193,14 @@ namespace EateryDuwamish
                 Session.Remove("delete-success");
             }
         }
+        //private void ShowEditForm(int dishId)
+        //{
+        //    pnlFormDish.Visible = true;
+        //    litFormType.Text = "EDIT";
+        //    hdfDishId.Value = dishId.ToString();
+        //}
         #endregion
 
     }
+
 }

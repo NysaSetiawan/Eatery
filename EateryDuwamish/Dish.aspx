@@ -12,7 +12,7 @@
                 table = $('#htblDish').DataTable({
                     stateSave: false,
                     order: [[1, "asc"]],
-                    columnDefs: [{ orderable: false, targets: [0] }]
+                    columnDefs: [{ orderable: false, targets: [0,4] }]
                 });
             }
             return table;
@@ -50,6 +50,9 @@
         }
     </script>
 </asp:Content>
+
+
+
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <asp:UpdatePanel ID="UpdatePanel1" runat="server">
         <ContentTemplate>
@@ -185,6 +188,9 @@
                                             class="sorting_asc text-center">
                                             Price
                                         </th>
+                                        <th class="text-center">
+                                            Toggle
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -198,13 +204,38 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <asp:LinkButton ID="lbDishName" runat="server" CommandName="EDIT"></asp:LinkButton>
+                                    <asp:LinkButton
+                                        ID="lbDishName"
+                                        runat="server"
+                                        Text='<%# Eval("DishName") %>'
+                                        CommandName="RECIPES"
+                                        CommandArgument='<%# Eval("DishID") %>'>
+                                    </asp:LinkButton>
                                 </td>
                                 <td>
                                     <asp:Literal ID="litDishType" runat="server"></asp:Literal>
                                 </td>
                                 <td>
                                     <asp:Literal ID="litPrice" runat="server"></asp:Literal>
+                                </td>
+
+                                <td style="text-align:center;">
+                                    <asp:LinkButton
+                                        ID="lbRecipes"
+                                        runat="server"
+                                        Text="Recipes"
+                                        CommandName="RECIPES"
+                                        CommandArgument='<%# Eval("DishID")%>' />
+
+                                    &nbsp;
+
+                                    <asp:LinkButton
+                                        ID="lbEdit"
+                                        runat="server"
+                                        Text="Edit"
+                                        CommandName="EDIT"
+                                        CommandArgument='<%# Eval("DishID") %>' />
+
                                 </td>
                             </tr>
                         </ItemTemplate>

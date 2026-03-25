@@ -15,7 +15,8 @@ namespace BusinessFacade
         {
             try
             {
-                return new DishDB().GetDishList();
+                var result = new DishDB().GetDishList();
+                return result ?? new List<DishData>();
             }
             catch (Exception ex)
             {
@@ -48,12 +49,21 @@ namespace BusinessFacade
         {
             try
             {
+                if (dishIDs == null || !dishIDs.Any())
+                {
+                    throw new Exception("No dish selected to delete");
+                }
                 return new DishRule().DeleteDishes(dishIDs);
             }
             catch (Exception ex)
             {
                 throw ex;
             }
+        }
+
+        public int InsertUpdateRecipeDetail(DishData dish)
+        {
+            throw new NotImplementedException();
         }
     }
 }

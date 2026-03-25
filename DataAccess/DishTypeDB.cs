@@ -3,9 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SystemFramework;
 
 namespace DataAccess
@@ -31,7 +28,7 @@ namespace DataAccess
                             while (Reader.Read())
                             {
                                 DishTypeData dishType = new DishTypeData();
-                                dishType.DishTypeID= Convert.ToInt32(Reader["DishTypeID"]);
+                                dishType.DishTypeID = Convert.ToInt32(Reader["DishTypeID"]);
                                 dishType.DishTypeName = Convert.ToString(Reader["DishTypeName"]);
                                 ListDishType.Add(dishType);
                             }

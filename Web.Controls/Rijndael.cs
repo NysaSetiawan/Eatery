@@ -22,16 +22,20 @@ namespace Web.Controls
         /// <returns></returns>
         public static string Encrypt(string stringInputText)
         {
+            //Membuat objek RijndaelManaged untuk melakukan enkripsi
             RijndaelManaged RijndaelCipher = new RijndaelManaged();
+            //Mengubah teks menjadi byte array
             byte[] PlainText = System.Text.Encoding.Unicode.GetBytes(stringInputText);
+            //Salt diambil dari panjang string key. 
             byte[] Salt = Encoding.ASCII.GetBytes(stringKey.Length.ToString());
+            //dibuat dari stringkey dan salt
             PasswordDeriveBytes SecretKey = new PasswordDeriveBytes(stringKey, Salt);
             ICryptoTransform Encryptor = RijndaelCipher.CreateEncryptor(SecretKey.GetBytes(32), SecretKey.GetBytes(16));
-            MemoryStream memoryStream = new MemoryStream();
-            CryptoStream cryptoStream = new CryptoStream(memoryStream, Encryptor, CryptoStreamMode.Write);
+            MemoryStream memoryStream = new MemoryStream(); //tempat sementara menyimpan hasil enkripsi 
+            CryptoStream cryptoStream = new CryptoStream(memoryStream, Encryptor, CryptoStreamMode.Write); //menulis data yang akan langusng dienkripsi
             cryptoStream.Write(PlainText, 0, PlainText.Length);
             cryptoStream.FlushFinalBlock();
-            byte[] CipherBytes = memoryStream.ToArray();
+            byte[] CipherBytes = memoryStream.ToArray(); //mengambil hasil enkripsi dalam bentuk byte array
             memoryStream.Close();
             cryptoStream.Close();
             return Convert.ToBase64String(CipherBytes);
